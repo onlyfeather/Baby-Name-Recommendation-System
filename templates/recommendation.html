@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <title>智能姓名推荐系统</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; 
+            margin: 0; 
+            padding: 2rem; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container { 
+            max-width: 1000px; 
+            margin: 0 auto; 
+            background-color: rgba(255, 255, 255, 0.95); 
+            padding: 2rem; 
+            border-radius: 15px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .nav {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .nav a {
+            display: inline-block;
+            margin: 0 10px;
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+        .nav a:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+        .recommendation-section {
+            margin: 30px 0;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            background: #f8f9fa;
+        }
+        .form-group {
+            margin: 15px 0;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        input, select, button {
+            padding: 12px;
+            margin: 5px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            font-size: 14px;
+        }
+        input, select {
+            width: 200px;
+            background: white;
+        }
+        button {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 12px 25px;
+            font-weight: bold;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .results {
+            margin-top: 20px;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            font-weight: bold;
+        }
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        .loader {
+            text-align: center;
+            padding: 40px;
+            font-size: 1.2em;
+            color: #667eea;
+        }
+        .score-bar {
+            background: #e0e0e0;
+            border-radius: 10px;
+            height: 8px;
+            margin: 5px 0;
+            overflow: hidden;
+        }
+        .score-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-radius: 10px;
+        }
+        .recommendation-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            border-left: 4px solid #667eea;
+        }
+        .name-highlight {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #666;
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-value {
+            font-weight: bold;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 智能姓名推荐系统</h1>
+            <p>基于大数据分析和机器学习算法，为您推荐最适合的婴儿名字</p>
+        </div>
+
+        <div class="nav">
+            <a href="/">&laquo; 返回主页</a>
+            <a href="/web">📊 基础查询界面</a>
+        </div>
+
+        <!-- 相似名字推荐 -->
+        <div class="recommendation-section">
+            <h2>🔍 相似名字推荐</h2>
+            <p>输入您喜欢的名字，系统会推荐发音、拼写或风格相似的名字</p>
+            
+            <div class="form-group">
+                <label for="similarName">参考名字：</label>
+                <input type="text" id="similarName" placeholder="例如：Olivia" size="20">
+                
+                <label for="similarSex">性别：</label>
+                <select id="similarSex">
+                    <option value="F">女孩</option>
+                    <option value="M">男孩</option>
+                </select>
+                
+                <label for="similarYear">参考年份：</label>
+                <select id="similarYear">
+                    {% for year in years %}
+                        <option value="{{ year }}" {% if year == years[0] %}selected{% endif %}>{{ year }}</option>
+                    {% endfor %}
+                </select>
+                
+                <button onclick="recommendSimilarNames()">🔍 推荐相似名字</button>
+            </div>
+        </div>
+
+        <!-- 偏好推荐 -->
+        <div class="recommendation-section">
+            <h2>🎨 个性化偏好推荐</h2>
+            <p>根据您的偏好设置，智能推荐符合要求的名字</p>
+            
+            <div class="form-group">
+                <label for="prefSex">性别：</label>
+                <select id="prefSex">
+                    <option value="F">女孩</option>
+                    <option value="M">男孩</option>
+                </select>
+                
+                <label for="prefYear">年份：</label>
+                <select id="prefYear">
+                    {% for year in years %}
+                        <option value="{{ year }}" {% if year == years[0] %}selected{% endif %}>{{ year }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="prefStyle">名字风格：</label>
+                <select id="prefStyle">
+                    <option value="balanced">均衡型</option>
+                    <option value="classic">经典传统</option>
+                    <option value="modern">现代流行</option>
+                    <option value="trendy">时尚潮流</option>
+                </select>
+                
+                <label for="prefPopularity">流行程度：</label>
+                <select id="prefPopularity">
+                    <option value="high">高流行度</option>
+                    <option value="medium" selected>中等流行度</option>
+                    <option value="low">低流行度</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="prefStartingLetter">首字母（可选）：</label>
+                <input type="text" id="prefStartingLetter" placeholder="例如：A" maxlength="1" size="3">
+                
+                <label for="prefMaxLength">最大长度：</label>
+                <input type="number" id="prefMaxLength" value="12" min="2" max="20">
+                
+                <button onclick="recommendByPreferences()">✨ 个性化推荐</button>
+            </div>
+        </div>
+
+        <div id="results" class="results"></div>
+    </div>
+
+    <script>
+        const resultsDiv = document.getElementById('results');
+
+        // 显示加载状态
+        function showLoading(message = '正在分析数据...') {
+            resultsDiv.innerHTML = `
+                <div class="loader">
+                    <div style="font-size: 2em; margin-bottom: 10px;">⏳</div>
+                    <div>${message}</div>
+                </div>
+            `;
+        }
+
+        // 显示错误信息
+        function showError(message) {
+            resultsDiv.innerHTML = `
+                <div style="background: #ffe6e6; color: #d63031; padding: 20px; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 2em; margin-bottom: 10px;">❌</div>
+                    <div><strong>错误：</strong>${message}</div>
+                </div>
+            `;
+        }
+
+        // 显示相似名字推荐结果
+        function displaySimilarResults(data) {
+            if (data.error) {
+                showError(data.error);
+                return;
+            }
+
+            let html = `<h3>与"${data.target_name}"相似的名字推荐</h3>`;
+            
+            if (data.names && data.names.length > 0) {
+                html += `<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px;">`;
+                
+                data.names.forEach((item, index) => {
+                    const similarityPercent = Math.round(item.similarity_score * 100);
+                    const rankPercent = Math.max(0, 100 - (item.avg_rank / 10));
+                    
+                    html += `
+                        <div class="recommendation-card">
+                            <div class="name-highlight">${item.name}</div>
+                            <div class="stats">
+                                <div class="stat-item">
+                                    <div>相似度</div>
+                                    <div class="stat-value">${similarityPercent}%</div>
+                                    <div class="score-bar">
+                                        <div class="score-fill" style="width: ${similarityPercent}%"></div>
+                                    </div>
+                                </div>
+                                <div class="stat-item">
+                                    <div>平均排名</div>
+                                    <div class="stat-value">#${Math.round(item.avg_rank)}</div>
+                                    <div class="score-bar">
+                                        <div class="score-fill" style="width: ${rankPercent}%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="margin-top: 10px; font-size: 0.9em; color: #666;">
+                                <div>出现年份：${item.first_year} - ${item.latest_year}</div>
+                                <div>出现次数：${item.years_appeared} 年</div>
+                                <div>平均数量：${Math.round(item.avg_count)}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                html += `</div>`;
+            } else {
+                html += `<p style="text-align: center; color: #666; padding: 40px;">没有找到相似的名字。</p>`;
+            }
+            
+            resultsDiv.innerHTML = html;
+        }
+
+        // 显示偏好推荐结果
+        function displayPreferenceResults(data) {
+            if (data.error) {
+                showError(data.error);
+                return;
+            }
+
+            let html = `<h3>个性化名字推荐</h3>`;
+            html += `<p style="color: #666;">基于您的偏好设置：${data.preferences.sex === 'F' ? '女孩' : '男孩'} | ${data.preferences.year}年 | ${getStyleText(data.preferences.style)} | ${getPopularityText(data.preferences.popularity)}</p>`;
+            
+            if (data.names && data.names.length > 0) {
+                html += `<table>
+                    <tr>
+                        <th>名字</th>
+                        <th>推荐分数</th>
+                        <th>排名</th>
+                        <th>数量</th>
+                        <th>趋势</th>
+                        <th>占比</th>
+                    </tr>`;
+                
+                data.names.forEach(item => {
+                    const scorePercent = Math.round(item.recommendation_score * 100);
+                    const trendText = item.trend_slope < 0 ? '📈 上升' : '📉 下降';
+                    const trendColor = item.trend_slope < 0 ? '#27ae60' : '#e74c3c';
+                    
+                    html += `
+                        <tr>
+                            <td><strong>${item.Name}</strong></td>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div>${scorePercent}%</div>
+                                    <div class="score-bar" style="flex: 1;">
+                                        <div class="score-fill" style="width: ${scorePercent}%"></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>#${item.Rank}</td>
+                            <td>${item.Count.toLocaleString()}</td>
+                            <td style="color: ${trendColor}">${trendText}</td>
+                            <td>${(item.Proportion * 100).toFixed(4)}%</td>
+                        </tr>
+                    `;
+                });
+                
+                html += `</table>`;
+            } else {
+                html += `<p style="text-align: center; color: #666; padding: 40px;">没有找到符合您偏好的名字。</p>`;
+            }
+            
+            resultsDiv.innerHTML = html;
+        }
+
+        // 获取风格文本描述
+        function getStyleText(style) {
+            const styles = {
+                'balanced': '均衡型',
+                'classic': '经典传统',
+                'modern': '现代流行',
+                'trendy': '时尚潮流'
+            };
+            return styles[style] || style;
+        }
+
+        // 获取流行度文本描述
+        function getPopularityText(popularity) {
+            const popularities = {
+                'high': '高流行度',
+                'medium': '中等流行度',
+                'low': '低流行度'
+            };
+            return popularities[popularity] || popularity;
+        }
+
+        // 获取API数据
+        async function fetchData(url, title, displayFunction) {
+            showLoading('正在为您推荐合适的名字...');
+            
+            try {
+                const response = await fetch(url);
+                if (!response.ok) {
+                    throw new Error(`HTTP错误! 状态码: ${response.status}`);
+                }
+                const data = await response.json();
+                displayFunction(data);
+            } catch (error) {
+                showError(`请求失败: ${error.message}`);
+            }
+        }
+
+        // 推荐相似名字
+        function recommendSimilarNames() {
+            const name = document.getElementById('similarName').value.trim();
+            if (!name) {
+                alert('请输入参考名字！');
+                return;
+            }
+            
+            const sex = document.getElementById('similarSex').value;
+            const year = document.getElementById('similarYear').value;
+            
+            const url = `/api/recommend/similar?name=${encodeURIComponent(name)}&sex=${sex}&year=${year}`;
+            fetchData(url, '相似名字推荐', displaySimilarResults);
+        }
+
+        // 基于偏好推荐名字
+        function recommendByPreferences() {
+            const sex = document.getElementById('prefSex').value;
+            const year = document.getElementById('prefYear').value;
+            const style = document.getElementById('prefStyle').value;
+            const popularity = document.getElementById('prefPopularity').value;
+            const startingLetter = document.getElementById('prefStartingLetter').value.trim();
+            const maxLength = document.getElementById('prefMaxLength').value;
+            
+            let url = `/api/recommend/preferences?sex=${sex}&year=${year}&style=${style}&popularity=${popularity}&max_length=${maxLength}`;
+            
+            if (startingLetter) {
+                url += `&starting_letter=${startingLetter.toUpperCase()}`;
+            }
+            
+            fetchData(url, '个性化推荐', displayPreferenceResults);
+        }
+
+        // 为输入框添加回车键支持
+        document.getElementById('similarName').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                recommendSimilarNames();
+            }
+        });
+
+        document.getElementById('prefStartingLetter').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                recommendByPreferences();
+            }
+        });
+    </script>
+</body>
+</html>

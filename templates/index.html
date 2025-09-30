@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新生儿名字推荐系统</title>
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --accent-color: #28a745;
+            --text-color: #333;
+            --light-bg: #f8f9fa;
+            --white: #fff;
+            --shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            min-height: 100vh;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .hero {
+            text-align: center;
+            background: var(--white);
+            padding: 3rem 2rem;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+        
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            color: #666;
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .feature-card {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+        }
+        
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .feature-card h3 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+        
+        .cta-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 2rem 0;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem 2rem;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            color: var(--white);
+        }
+        
+        .btn-secondary {
+            background: var(--white);
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .stats {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .stat-item {
+            padding: 1rem;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .api-section {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+        }
+        
+        .api-endpoint {
+            background: var(--light-bg);
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .api-endpoint h4 {
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        code {
+            background: #e9ecef;
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            color: #d63384;
+        }
+        
+        .api-example {
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .cta-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 英雄区域 -->
+        <div class="hero">
+            <h1>👶 新生儿名字推荐系统</h1>
+            <p>基于大数据分析和机器学习算法，为您推荐最适合的婴儿名字。探索流行趋势、发现独特名字、找到完美匹配。</p>
+            
+            <div class="cta-buttons">
+                <a href="/web" class="btn btn-primary">
+                    📊 基础查询界面
+                </a>
+                <a href="/recommend" class="btn btn-primary">
+                    🎯 智能推荐系统
+                </a>
+            </div>
+        </div>
+
+        <!-- 数据库统计信息 -->
+        {% if stats and stats.max_year %}
+        <div class="stats">
+            <h2>📈 数据概览</h2>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value">{{ stats.min_year }}</div>
+                    <div>起始年份</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">{{ stats.max_year }}</div>
+                    <div>最新年份</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">{{ stats.unique_names|intcomma }}</div>
+                    <div>独特名字</div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- 功能特性 -->
+        <div class="feature-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🔍</div>
+                <h3>智能搜索</h3>
+                <p>基于模糊匹配算法，快速找到您喜欢的名字及其相关信息</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">📈</div>
+                <h3>趋势分析</h3>
+                <p>分析名字的流行趋势，发现正在上升的潜力名字</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">🎯</div>
+                <h3>个性化推荐</h3>
+                <p>根据您的偏好设置，智能推荐最合适的名字</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">🤖</div>
+                <h3>AI相似推荐</h3>
+                <p>基于机器学习算法，推荐发音和风格相似的名字</p>
+            </div>
+        </div>
+
+        <!-- API文档 -->
+        <div class="api-section">
+            <h2>🔧 API 接口文档</h2>
+            <p>开发者可以直接调用以下API接口获取数据。</p>
+
+            <div class="api-endpoint">
+                <h4>1. 获取流行名字</h4>
+                <p>获取指定年份和性别下最流行的名字。</p>
+                <code>GET /api/popular/<year>/<sex></code>
+                <div class="api-example">
+                    <strong>示例:</strong> <a href="/api/popular/{{ latest_year }}/F" target="_blank">/api/popular/{{ latest_year }}/F</a>
+                    <br><strong>可选参数:</strong> <code>?limit=N</code> (例如: <code>?limit=20</code>, 默认10)
+                </div>
+            </div>
+
+            <div class="api-endpoint">
+                <h4>2. 获取趋势名字</h4>
+                <p>获取指定年份和性别下排名上升最快的名字。</p>
+                <code>GET /api/trending/<year>/<sex></code>
+                <div class="api-example">
+                    <strong>示例:</strong> <a href="/api/trending/{{ latest_year }}/M" target="_blank">/api/trending/{{ latest_year }}/M</a>
+                    <br><strong>可选参数:</strong> <code>?limit=N</code> (例如: <code>?limit=5</code>, 默认10)
+                </div>
+            </div>
+
+            <div class="api-endpoint">
+                <h4>3. 搜索名字</h4>
+                <p>根据名字片段进行模糊搜索。</p>
+                <code>GET /api/search</code>
+                <div class="api-example">
+                    <strong>必选参数:</strong> <code>?q=查询词</code> (例如: <code>?q=Oliv</code>)
+                    <br><strong>示例:</strong> <a href="/api/search?q=Oliv" target="_blank">/api/search?q=Oliv</a>
+                    <br><strong>可选参数:</strong>
+                    <code>&sex=M</code> 或 <code>&sex=F</code> (筛选性别)
+                    <code>&year=YYYY</code> (筛选年份)
+                    <code>&limit=N</code> (限制结果数量, 默认15)
+                </div>
+            </div>
+
+            <div class="api-endpoint">
+                <h4>4. 智能推荐</h4>
+                <p>基于相似度或偏好推荐名字。</p>
+                <code>GET /api/recommend/similar</code> 或 <code>GET /api/recommend/preferences</code>
+                <div class="api-example">
+                    <strong>相似推荐参数:</strong> <code>?name=目标名字&sex=性别&year=年份</code>
+                    <br><strong>偏好推荐参数:</strong> <code>?sex=性别&year=年份&style=风格&popularity=流行度</code>
+                </div>
+            </div>
+
+            <div class="api-endpoint">
+                <h4>5. 获取数据库统计信息</h4>
+                <p>获取数据库的总体统计信息。</p>
+                <code>GET /api/stats</code>
+                <div class="api-example">
+                    <strong>示例:</strong> <a href="/api/stats" target="_blank">/api/stats</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 添加数字动画效果
+        function animateNumbers() {
+            const statValues = document.querySelectorAll('.stat-value');
+            statValues.forEach(stat => {
+                const finalValue = parseInt(stat.textContent.replace(/,/g, ''));
+                if (!isNaN(finalValue)) {
+                    let current = 0;
+                    const increment = finalValue / 50;
+                    const timer = setInterval(() => {
+                        current += increment;
+                        if (current >= finalValue) {
+                            current = finalValue;
+                            clearInterval(timer);
+                        }
+                        stat.textContent = Math.floor(current).toLocaleString();
+                    }, 30);
+                }
+            });
+        }
+
+        // 页面加载完成后执行动画
+        document.addEventListener('DOMContentLoaded', animateNumbers);
+    </script>
+</body>
+</html>

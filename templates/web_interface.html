@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <title>婴儿名字推荐系统 - 交互界面</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --accent-color: #28a745;
+            --text-color: #333;
+            --light-bg: #f8f9fa;
+            --white: #fff;
+            --shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            min-height: 100vh;
+            color: var(--text-color);
+            padding: 2rem;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: var(--white);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .nav {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .nav a {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0 10px;
+            padding: 10px 20px;
+            background: var(--primary-color);
+            color: var(--white);
+            text-decoration: none;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .nav a:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .form-section {
+            margin: 30px 0;
+            padding: 25px;
+            border: 1px solid #e0e0e0;
+            border-radius: 15px;
+            background: var(--light-bg);
+            transition: all 0.3s ease;
+        }
+        
+        .form-section:hover {
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .form-section h3 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .form-group {
+            margin: 15px 0;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        label {
+            font-weight: bold;
+            color: var(--text-color);
+            min-width: 80px;
+        }
+        
+        input, select, button {
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        input, select {
+            background: var(--white);
+            min-width: 150px;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        button {
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            color: var(--white);
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            padding: 12px 25px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .results {
+            margin-top: 30px;
+            background: var(--white);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        th, td {
+            border: 1px solid #ddd;
+            padding: 15px;
+            text-align: left;
+        }
+        
+        th {
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            color: var(--white);
+            font-weight: bold;
+            position: sticky;
+            top: 0;
+        }
+        
+        tr:nth-child(even) {
+            background-color: var(--light-bg);
+        }
+        
+        tr:hover {
+            background-color: rgba(102, 126, 234, 0.1);
+            transform: scale(1.01);
+            transition: all 0.2s ease;
+        }
+        
+        .loader {
+            text-align: center;
+            padding: 40px;
+            font-size: 1.2em;
+            color: var(--primary-color);
+        }
+        
+        .loader::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error {
+            background: #ffe6e6;
+            color: #d63031;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border-left: 4px solid #d63031;
+        }
+        
+        .success {
+            background: #e6ffe6;
+            color: #27ae60;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border-left: 4px solid #27ae60;
+        }
+        
+        .result-count {
+            color: var(--primary-color);
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+            
+            .container {
+                padding: 1rem;
+            }
+            
+            .form-group {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            input, select {
+                width: 100%;
+            }
+            
+            .nav {
+                display: flex;
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .nav a {
+                justify-content: center;
+            }
+            
+            table {
+                font-size: 0.9rem;
+            }
+            
+            th, td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>👶 婴儿名字推荐系统</h1>
+            <p>探索流行名字、发现趋势名字、搜索您喜欢的名字</p>
+        </div>
+
+        <div class="nav">
+            <a href="/">&laquo; 返回主页</a>
+            <a href="/recommend">🎯 智能推荐系统</a>
+        </div>
+
+        <!-- 搜索名字 -->
+        <div class="form-section">
+            <h3>🔍 搜索名字</h3>
+            <p>输入名字片段进行模糊搜索，支持性别筛选</p>
+            
+            <div class="form-group">
+                <label for="searchQuery">名字：</label>
+                <input type="text" id="searchQuery" placeholder="输入名字片段..." size="20">
+                
+                <label for="searchSex">性别：</label>
+                <select id="searchSex">
+                    <option value="">所有性别</option>
+                    <option value="M">男孩</option>
+                    <option value="F">女孩</option>
+                </select>
+                
+                <button onclick="searchNames()">
+                    🔍 搜索名字
+                </button>
+            </div>
+        </div>
+
+        <!-- 流行名字推荐 -->
+        <div class="form-section">
+            <h3>📈 流行名字推荐</h3>
+            <p>获取指定年份和性别下最流行的名字</p>
+            
+            <div class="form-group">
+                <label for="popularYear">年份：</label>
+                <select id="popularYear">
+                    {% for year in years %}
+                        <option value="{{ year }}">{{ year }}</option>
+                    {% else %}
+                        <option disabled>暂无数据</option>
+                    {% endfor %}
+                </select>
+                
+                <label for="popularSex">性别：</label>
+                <select id="popularSex">
+                    <option value="F">女孩</option>
+                    <option value="M">男孩</option>
+                </select>
+                
+                <button onclick="getPopularNames()">
+                    📊 获取流行名字
+                </button>
+            </div>
+        </div>
+
+        <!-- 趋势名字推荐 -->
+        <div class="form-section">
+            <h3>🚀 趋势名字推荐</h3>
+            <p>获取指定年份和性别下排名上升最快的名字</p>
+            
+            <div class="form-group">
+                <label for="trendingYear">年份：</label>
+                <select id="trendingYear">
+                    {% for year in years %}
+                        <option value="{{ year }}">{{ year }}</option>
+                    {% else %}
+                        <option disabled>暂无数据</option>
+                    {% endfor %}
+                </select>
+                
+                <label for="trendingSex">性别：</label>
+                <select id="trendingSex">
+                    <option value="F">女孩</option>
+                    <option value="M">男孩</option>
+                </select>
+                
+                <button onclick="getTrendingNames()">
+                    📈 获取趋势名字
+                </button>
+            </div>
+        </div>
+
+        <div id="results" class="results"></div>
+    </div>
+
+    <script>
+        const resultsDiv = document.getElementById('results');
+
+        // 显示加载状态
+        function showLoading(message = '正在加载数据...') {
+            resultsDiv.innerHTML = `
+                <div class="loader">
+                    ${message}
+                </div>
+            `;
+        }
+
+        // 显示错误信息
+        function showError(message) {
+            resultsDiv.innerHTML = `
+                <div class="error">
+                    <div style="font-size: 2em; margin-bottom: 10px;">❌</div>
+                    <div><strong>错误：</strong>${message}</div>
+                </div>
+            `;
+        }
+
+        // 显示成功信息
+        function showSuccess(message) {
+            resultsDiv.innerHTML = `
+                <div class="success">
+                    <div style="font-size: 2em; margin-bottom: 10px;">✅</div>
+                    <div>${message}</div>
+                </div>
+            `;
+        }
+
+        // 显示结果表格
+        function displayResults(data, title) {
+            if (data.error) {
+                showError(data.error);
+                return;
+            }
+
+            let html = `<h3>${title}</h3>`;
+            html += `<div class="result-count">找到 ${data.count} 个结果</div>`;
+            
+            if (data.names && data.names.length > 0) {
+                html += `<table>
+                    <tr>
+                        <th>名字</th>
+                        <th>性别</th>
+                        <th>排名</th>
+                        <th>数量</th>
+                        <th>年份</th>
+                        <th>趋势/占比</th>
+                    </tr>`;
+                
+                data.names.forEach(item => {
+                    const name = item.Name || item.name || 'N/A';
+                    const sex = item.Sex || data.sex || 'N/A';
+                    const rank = item.Rank || item.latest_rank || item.rank || 'N/A';
+                    const count = item.Count || item.latest_count || item.count || 'N/A';
+                    const year = item.Year || item.latest_year || item.year || 'N/A';
+
+                    // 处理趋势或占比字段
+                    let trendOrProportion = 'N/A';
+                    if (item.Trend_Slope !== undefined) {
+                        trendOrProportion = item.Trend_Slope.toFixed(4);
+                    } else if (item.trend_slope !== undefined){
+                        trendOrProportion = item.trend_slope.toFixed(4);
+                    } else if (item.Proportion !== undefined) {
+                        trendOrProportion = `${(item.Proportion * 100).toFixed(4)}%`;
+                    } else if (item.proportion !== undefined) {
+                        trendOrProportion = `${(item.proportion * 100).toFixed(4)}%`;
+                    }
+
+                    // 安全处理数字格式化
+                    let countDisplay = count;
+                    if (typeof count === 'number') {
+                        countDisplay = count.toLocaleString();
+                    }
+
+                    html += `<tr>
+                        <td><strong>${name}</strong></td>
+                        <td>${sex === 'M' ? '👦 男孩' : '👧 女孩'}</td>
+                        <td>#${rank}</td>
+                        <td>${countDisplay}</td>
+                        <td>${year}</td>
+                        <td>${trendOrProportion}</td>
+                    </tr>`;
+                });
+                html += `</table>`;
+            } else {
+                html += `<div class="success">没有找到结果。</div>`;
+            }
+            resultsDiv.innerHTML = html;
+        }
+
+        // 获取API数据
+        async function fetchData(url, title) {
+            showLoading('正在查询数据...');
+            
+            try {
+                const response = await fetch(url);
+                if (!response.ok) {
+                    throw new Error(`HTTP错误! 状态码: ${response.status}`);
+                }
+                const data = await response.json();
+                displayResults(data, title);
+            } catch (error) {
+                showError(`请求失败: ${error.message}`);
+            }
+        }
+
+        // 搜索名字
+        function searchNames() {
+            const query = document.getElementById('searchQuery').value;
+            if (!query) {
+                showError('请输入搜索内容！');
+                return;
+            }
+            const sex = document.getElementById('searchSex').value;
+            let url = `/api/search?q=${encodeURIComponent(query)}`;
+            if (sex) url += `&sex=${sex}`;
+            fetchData(url, `搜索结果: "${query}"`);
+        }
+
+        // 获取流行名字
+        function getPopularNames() {
+            const year = document.getElementById('popularYear').value;
+            const sex = document.getElementById('popularSex').value;
+            const sexText = sex === 'M' ? '男孩' : '女孩';
+            fetchData(`/api/popular/${year}/${sex}`, `${year}年${sexText}流行名字`);
+        }
+
+        // 获取趋势名字
+        function getTrendingNames() {
+            const year = document.getElementById('trendingYear').value;
+            const sex = document.getElementById('trendingSex').value;
+            const sexText = sex === 'M' ? '男孩' : '女孩';
+            fetchData(`/api/trending/${year}/${sex}`, `${year}年${sexText}趋势上升名字`);
+        }
+
+        // 为输入框添加回车键支持
+        document.getElementById('searchQuery').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchNames();
+            }
+        });
+
+        // 页面加载时显示欢迎信息
+        document.addEventListener('DOMContentLoaded', function() {
+            showSuccess('欢迎使用婴儿名字推荐系统！请选择您需要的功能开始查询。');
+        });
+    </script>
+</body>
+</html>
